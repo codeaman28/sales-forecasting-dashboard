@@ -1,0 +1,127 @@
+<!doctype html>
+<html>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <head>
+    <title>Walmart Sales Prediction</title>
+  </head>
+  <body class="bg-gray-100 flex justify-center items-center min-h-screen">
+    <div class="bg-white p-8 rounded-2xl shadow-lg w-[400px]">
+      <h2 class="text-2xl font-bold text-center mb-6">📊 Sales Prediction</h2>
+
+      <form action="/predict" method="post" class="space-y-3">
+        <input
+          class="w-full p-2 border rounded"
+          type="number"
+          name="store"
+          placeholder="Store"
+        />
+        <input
+          class="w-full p-2 border rounded"
+          type="number"
+          name="holiday"
+          placeholder="Holiday (0/1)"
+        />
+        <input
+          class="w-full p-2 border rounded"
+          type="text"
+          name="temp"
+          placeholder="Temperature"
+        />
+        <input
+          class="w-full p-2 border rounded"
+          type="text"
+          name="fuel"
+          placeholder="Fuel Price"
+        />
+        <input
+          class="w-full p-2 border rounded"
+          type="text"
+          name="cpi"
+          placeholder="CPI"
+        />
+        <input
+          class="w-full p-2 border rounded"
+          type="text"
+          name="unemployment"
+          placeholder="Unemployment"
+        />
+        <input
+          class="w-full p-2 border rounded"
+          type="number"
+          name="month"
+          placeholder="Month"
+        />
+        <input
+          class="w-full p-2 border rounded"
+          type="number"
+          name="week"
+          placeholder="Week"
+        />
+
+        <button
+          class="w-full bg-blue-600 text-white p-2 rounded hover:bg-blue-700"
+        >
+          Predict
+        </button>
+      </form>
+
+      {% if prediction %}
+      <div class="mt-6 text-center">
+        <h3 class="text-lg font-semibold">Predicted Sales:</h3>
+        <p class="text-2xl font-bold text-green-600">₹ {{ prediction }}</p>
+      </div>
+      {% endif %}
+
+      <canvas id="chart" class="mt-6"></canvas>
+    </div>
+  </body>
+</html>
+
+<style>
+  body {
+    font-family: Arial;
+    text-align: center;
+    margin-top: 50px;
+  }
+  input {
+    padding: 8px;
+    margin: 5px;
+  }
+  button {
+    padding: 10px;
+  }
+</style>
+
+{% if prediction %}
+<canvas id="chart" class="mt-6"></canvas>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+
+      const temp = {{ temp | default(0) | tojson }};
+      const fuel = {{ fuel | default(0) | tojson }};
+      const cpi = {{ cpi | default(0) | tojson }};
+      const unemployment = {{ unemployment | default(0) | tojson }};
+
+      const ctx = document.getElementById('chart');
+
+      // Destroy old chart if exists
+      if (window.myChart) {
+          window.myChart.destroy();
+      }
+
+      window.myChart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+              labels: ['Temperature', 'Fuel Price', 'CPI', 'Unemployment'],
+              datasets: [{
+                  label: 'Input Features',
+                  data: [temp, fuel, cpi, unemployment]
+              }]
+          }
+      });
+
+  });
+</script>
+{% endif %}
